@@ -32,9 +32,13 @@ function Scene() {
     camera.lookAt(0, 0, 0);
 
     if (groupRef.current) {
-      groupRef.current.rotation.y = scrollProgress * Math.PI * 2;
-      groupRef.current.position.z = scrollProgress * -10;
-      groupRef.current.position.y = scrollProgress * 5;
+      // Rotation based on scroll
+      groupRef.current.rotation.y = scrollProgress * Math.PI;
+      groupRef.current.rotation.z = Math.sin(scrollProgress * Math.PI) * 0.2;
+      
+      // Subtle float/parallax that stays "in position"
+      groupRef.current.position.y = Math.sin(time * 0.5) * 0.5 + (scrollProgress * 2);
+      groupRef.current.position.z = Math.cos(time * 0.3) * 0.2;
     }
 
     if (directionalLightRef.current && pointLightRef.current) {
@@ -42,6 +46,13 @@ function Scene() {
       const color2 = new THREE.Color("#8a2be2").lerp(new THREE.Color("#00f0ff"), scrollProgress);
       directionalLightRef.current.color = color1;
       pointLightRef.current.color = color2;
+
+      // Nebula movement
+      directionalLightRef.current.position.x = Math.sin(time * 0.5) * 10;
+      directionalLightRef.current.position.z = Math.cos(time * 0.3) * 10;
+      
+      pointLightRef.current.position.y = Math.cos(time * 0.4) * 10;
+      pointLightRef.current.position.x = Math.sin(time * 0.6) * 10;
     }
 
     if (materialRef.current) {
@@ -60,16 +71,17 @@ function Scene() {
 
       <Grid
         ref={gridRef}
-        position={[0, -3, 0]}
-        args={[50, 50]}
+        position={[0, -4, 0]}
+        args={[100, 100]}
         cellSize={1}
-        cellThickness={1}
+        cellThickness={0.5}
         cellColor="#8a2be2"
         sectionSize={5}
-        sectionThickness={1.5}
+        sectionThickness={1}
         sectionColor="#00f0ff"
-        fadeDistance={30}
-        fadeStrength={1.5}
+        fadeDistance={50}
+        fadeStrength={2}
+        infiniteGrid
       />
 
       <group ref={groupRef}>
@@ -77,20 +89,33 @@ function Scene() {
           <Sphere args={[1, 64, 64]} scale={1.5}>
             <MeshDistortMaterial
               ref={materialRef}
-              color="#050505"
+              color="#020202"
               emissive="#00f0ff"
-              emissiveIntensity={0.2}
-              roughness={0.1}
-              metalness={1}
+              emissiveIntensity={0.15}
+              roughness={0.05}
+              metalness={0.9}
               distort={0.4}
               speed={2}
               wireframe={false}
+              clearcoat={1}
+              clearcoatRoughness={0.1}
+              reflectivity={1}
             />
           </Sphere>
         </Float>
       </group>
 
-      <Stars radius={50} depth={50} count={2000} factor={5} saturation={1} fade speed={2} />
+      <Stars 
+        radius={100} 
+        depth={50} 
+        count={5000} 
+        factor={4} 
+        saturation={0} 
+        fade 
+        speed={1} 
+      />
+      
+      <fog attach="fog" args={["#000000", 5, 20]} />
     </>
   );
 }
@@ -107,13 +132,14 @@ export default function GlobalCanvas() {
 
   return (
     <div className="fixed inset-0 w-full h-full -z-10 pointer-events-none">
-      {/* CSS gradient glow always shows */}
-      <div className="absolute inset-0 bg-background mix-blend-overlay">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-[#8a2be2] opacity-20 blur-[120px] animate-pulse" />
+      {/* Deep Black Background with Glows */}
+      <div className="absolute inset-0 bg-[#000000] mix-blend-normal">
+        <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] rounded-full bg-[#00f0ff] opacity-[0.08] blur-[150px] animate-pulse" />
         <div
-          className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-[#00f0ff] opacity-20 blur-[120px] animate-pulse"
-          style={{ animationDelay: "2s" }}
+          className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-[#8a2be2] opacity-[0.08] blur-[150px] animate-pulse"
+          style={{ animationDelay: "3s" }}
         />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#000000_100%)] opacity-80" />
       </div>
 
       {/* 3D Canvas — desktop only for performance */}

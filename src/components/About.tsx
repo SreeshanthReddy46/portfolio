@@ -15,13 +15,15 @@ const Word = ({
   const opacity = useTransform(progress, range, [0.15, 1]);
   const y = useTransform(progress, range, [15, 0]);
   return (
-    <motion.span
-      style={{ opacity, y }}
-      transition={{ duration: 1.0, ease: [0.36, 1, 0.64, 1] as [number, number, number, number] }}
-      className="text-foreground inline-block will-change-transform"
-    >
-      {children}
-    </motion.span>
+    <span className="inline-block mr-[0.25em] mb-[0.1em] select-text">
+      <motion.span
+        style={{ opacity, y }}
+        transition={{ duration: 1.0, ease: [0.36, 1, 0.64, 1] as [number, number, number, number] }}
+        className="text-foreground inline-block will-change-transform"
+      >
+        {children}
+      </motion.span>
+    </span>
   );
 };
 
@@ -80,11 +82,11 @@ export default function About() {
     <section
       id="about"
       ref={containerRef}
-      className="w-full min-h-screen py-16 md:py-32 flex flex-col justify-center items-center overflow-hidden bg-background relative"
+      className="w-full min-h-screen py-16 md:py-32 flex flex-col justify-center items-center overflow-hidden bg-transparent relative z-0"
     >
       <div className="max-w-7xl mx-auto px-5 md:px-8 w-full flex flex-col gap-16 md:gap-24">
         {/* Scroll-driven word reveal */}
-        <p className="text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-bold tracking-tighter leading-[1.15] flex flex-wrap gap-x-3 gap-y-1 md:gap-x-4 md:gap-y-2">
+        <p className="text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-bold tracking-tighter leading-[1.15] flex flex-wrap select-text">
           {words.map((word, i) => {
             const start = i / words.length;
             const end = start + 1 / words.length;

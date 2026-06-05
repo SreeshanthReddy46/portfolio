@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "next-themes";
 import { Sun, Moon, Menu, X } from "lucide-react";
@@ -22,11 +22,24 @@ export default function Navbar() {
   const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const lastScrollY = useRef(0);
   const { theme, setTheme } = useTheme();
 
   useEffect(() => {
     setMounted(true);
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      const currentScrollY = window.scrollY;
+      setScrolled(currentScrollY > 40);
+      
+      if (currentScrollY > lastScrollY.current && currentScrollY > 100) {
+        setVisible(false);
+      } else {
+        setVisible(true);
+      }
+      
+      lastScrollY.current = currentScrollY;
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -44,8 +57,13 @@ export default function Navbar() {
     <>
       <motion.nav
         initial={{ y: -100, x: "-50%" }}
-        animate={{ y: 0, x: "-50%" }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] as [number, number, number, number], delay: 0.2 }}
+        animate={{ 
+          y: visible ? 0 : -120, 
+          x: "-50%",
+          scale: visible ? 1 : 0.95,
+          opacity: visible ? 1 : 0
+        }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
         className={`fixed top-6 left-1/2 z-50 flex items-center justify-between px-5 md:px-8 py-3 md:py-4 w-[92%] md:w-auto md:min-w-[580px] rounded-full border shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] transition-all duration-500 ${
           scrolled
             ? "bg-background/60 backdrop-blur-2xl border-foreground/20"

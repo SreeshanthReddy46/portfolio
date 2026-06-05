@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useAnimation } from "framer-motion";
+import { motion, useAnimation, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import MagneticButton from "./MagneticButton";
@@ -65,15 +65,24 @@ function scrollTo(id: string) {
 /* ─── Hero ─── */
 export default function Hero() {
   const containerRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"],
+  });
+
+  const nameY = useTransform(scrollYProgress, [0, 1], [0, 200]);
+  const subY = useTransform(scrollYProgress, [0, 1], [0, 100]);
+  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   return (
     <section
       id="home"
       ref={containerRef}
-      className="relative w-full h-screen flex flex-col justify-center items-center overflow-hidden bg-transparent"
+      className="relative z-0 w-full h-screen flex flex-col justify-center items-center overflow-hidden bg-transparent"
     >
       {/* ── Main content ── */}
       <motion.div
+        style={{ y: nameY, opacity }}
         initial="hidden"
         animate="visible"
         variants={{
@@ -85,6 +94,22 @@ export default function Hero() {
         }}
         className="z-10 w-full px-4 md:px-12 flex flex-col justify-center items-center"
       >
+        {/* Live Status Indicator */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.2 }}
+          className="mb-8 flex items-center gap-3 px-4 py-2 rounded-full border border-[#00f0ff]/20 bg-[#00f0ff]/5 backdrop-blur-md"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00f0ff] opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00f0ff]"></span>
+          </span>
+          <span className="text-[10px] md:text-xs uppercase tracking-[0.25em] font-bold text-foreground">
+            Available for new opportunities
+          </span>
+        </motion.div>
+
         {/* ── Name line 1: SREESHANTH ── */}
         <div className="flex flex-wrap justify-center items-center overflow-hidden mb-2 md:mb-6">
           <motion.h1

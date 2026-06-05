@@ -20,6 +20,9 @@ export default function CustomCursor() {
   const lastX = useRef(0);
   const lastY = useRef(0);
   
+  const [isMagnetic, setIsMagnetic] = useState(false);
+  const magneticPos = useRef({ x: 0, y: 0 });
+  
   // Track velocity to stretch cursor
   const [stretchScaleX, setStretchScaleX] = useState(1);
   const [stretchScaleY, setStretchScaleY] = useState(1);
@@ -27,8 +30,34 @@ export default function CustomCursor() {
 
   useEffect(() => {
     const updateMousePosition = (e: MouseEvent) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
+      const target = e.target as HTMLElement;
+      const interactive = target.closest("a, button, .hover-target");
+      
+      if (interactive) {
+        const rect = interactive.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        // Magnet pull logic: pull cursor towards center if close
+        const dx = e.clientX - centerX;
+        const dy = e.clientY - centerY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        
+        if (distance < 100) {
+          setIsMagnetic(true);
+          cursorX.set(centerX + dx * 0.3);
+          cursorY.set(centerY + dy * 0.3);
+          magneticPos.current = { x: centerX, y: centerY };
+        } else {
+          setIsMagnetic(false);
+          cursorX.set(e.clientX);
+          cursorY.set(e.clientY);
+        }
+      } else {
+        setIsMagnetic(false);
+        cursorX.set(e.clientX);
+        cursorY.set(e.clientY);
+      }
       
       // Calculate velocity for stretching effect
       const dx = e.clientX - lastX.current;
@@ -108,8 +137,8 @@ export default function CustomCursor() {
           translateX: "-50%",
           translateY: "-50%",
           rotate: rotation,
-          scaleX: isHovered && hoverText ? 4 : (isHovered ? 2 : stretchScaleX),
-          scaleY: isHovered && hoverText ? 4 : (isHovered ? 2 : stretchScaleY),
+          scaleX: isHovered && hoverText ? 4 : (isHovered ? 2.5 : (isMagnetic ? 1.5 : stretchScaleX)),
+          scaleY: isHovered && hoverText ? 4 : (isHovered ? 2.5 : (isMagnetic ? 1.5 : stretchScaleY)),
         }}
       >
         {hoverText && (
@@ -128,14 +157,21 @@ export default function CustomCursor() {
       <motion.div
         className="hidden md:block fixed top-0 left-0 w-12 h-12 border border-white/20 rounded-full pointer-events-none z-[9998] mix-blend-difference"
         style={{
-          x: cursorX,
-          y: cursorY,
+          x: cursorXSpring,
+          y: cursorYSpring,
           translateX: "-50%",
           translateY: "-50%",
-          scale: isHovered ? 1.5 : 1,
-          opacity: isHovered ? 0 : 1,
+          scale: isHovered ? 0 : (isMagnetic ? 1.2 : 1),
+          opacity: isHovered ? 0 : 0.5,
         }}
-        transition={{ type: "tween", ease: "backOut", duration: 0.5 }}
+        animate={{
+          scale: isHovered ? 0 : [1, 1.1, 1],
+          opacity: isHovered ? 0 : [0.5, 0.3, 0.5],
+        }}
+        transition={{ 
+          scale: { repeat: Infinity, duration: 2, ease: "easeInOut" },
+          opacity: { repeat: Infinity, duration: 2, ease: "easeInOut" }
+        }}
       />
     </>
   );

@@ -85,7 +85,7 @@ export default function Footer() {
   return (
     <footer
       ref={footerRef}
-      id="contact"
+      id="footer"
       onMouseMove={handleMouseMove}
       className="relative w-full min-h-[80vh] pt-24 md:pt-40 pb-12 flex flex-col items-center justify-between bg-foreground text-background overflow-hidden z-10 border-t border-background/5"
     >

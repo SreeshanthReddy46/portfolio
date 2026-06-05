@@ -14,7 +14,7 @@ export default function TextScramble({
   className?: string,
   triggerOnHover?: boolean
 }) {
-  const [displayText, setDisplayText] = useState(text.replace(/[a-zA-Z]/g, "0"));
+  const [displayText, setDisplayText] = useState(text);
   const [isScrambling, setIsScrambling] = useState(false);
   const ref = useRef<HTMLHeadingElement>(null);
   

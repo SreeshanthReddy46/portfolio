@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
 import CustomCursor from "@/components/CustomCursor";
+import BackToTop from "@/components/BackToTop";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Navbar from "@/components/Navbar";
 import Preloader from "@/components/Preloader";
@@ -11,8 +12,23 @@ import GlobalCanvas from "@/components/GlobalCanvas";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Sreeshanth Portfolio",
-  description: "Next-generation futuristic developer portfolio.",
+  title: "Sreeshanth Reddy | Creative Frontend Developer & AI Builder",
+  description: "Futuristic interactive developer portfolio of Sreeshanth Reddy. Specialized in crafting premium cinematic UI experiences with Next.js, GSAP, Framer Motion, Three.js, and AI-driven solutions.",
+  keywords: ["Sreeshanth Reddy", "Portfolio", "Frontend Developer", "AI Engineer", "Next.js", "Three.js", "GSAP", "Creative UI"],
+  authors: [{ name: "Sreeshanth Reddy" }],
+  openGraph: {
+    title: "Sreeshanth Reddy | Creative Frontend Developer & AI Builder",
+    description: "Futuristic interactive developer portfolio. Specialized in crafting cinematic UI experiences, Next.js, Three.js, GSAP, and AI-powered platforms.",
+    url: "https://github.com/SreeshanthReddy46/portfolio",
+    siteName: "Sreeshanth Reddy Portfolio",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sreeshanth Reddy | Creative Frontend Developer & AI Builder",
+    description: "Futuristic interactive developer portfolio of Sreeshanth Reddy.",
+  }
 };
 
 export default function RootLayout({
@@ -27,6 +43,7 @@ export default function RootLayout({
           <Providers>
             <Preloader />
             <CustomCursor />
+            <BackToTop />
             <Navbar />
             
             {/* Global Film Grain & Cinematic Overlays */}

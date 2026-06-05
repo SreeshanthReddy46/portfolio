@@ -3,8 +3,7 @@ import About from "@/components/About";
 import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
 import Education from "@/components/Education";
-import TextScramble from "@/components/TextScramble";
-import MagneticButton from "@/components/MagneticButton";
+import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
 export default function Home() {
@@ -15,7 +14,7 @@ export default function Home() {
       <Projects />
       <Skills />
       <Education />
-
+      <Contact />
       <Footer />
     </main>
   );

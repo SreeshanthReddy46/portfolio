@@ -51,15 +51,19 @@ function EducationRow({
   return (
     <motion.div
       ref={rowRef}
-      initial={{ opacity: 0, y: 60 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
+      initial={{ opacity: 0, y: 40, skewX: -2 }}
+      whileInView={{ opacity: 1, y: 0, skewX: 0 }}
+      viewport={{ once: true, margin: "-100px" }}
       animate={{
         opacity: isLampOn ? 1 : 0.05,
         filter: isLampOn ? "blur(0px)" : "blur(8px)",
         scale: isLampOn ? 1 : 0.98,
       }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+      transition={{ 
+        duration: 0.8, 
+        ease: [0.16, 1, 0.3, 1],
+        delay: index * 0.1 
+      }}
       className="edu-row group relative flex flex-col md:flex-row justify-between py-10 md:py-12 border-t border-foreground/10 overflow-hidden select-none"
     >
       {/* Left: year + institution */}

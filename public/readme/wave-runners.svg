@@ -1,0 +1,36 @@
+<svg width="960" height="72" viewBox="0 0 960 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes runRight {
+      0% { transform: translateX(-60px); }
+      100% { transform: translateX(1020px); }
+    }
+    @keyframes runLeft {
+      0% { transform: translateX(1020px) scaleX(-1); }
+      100% { transform: translateX(-60px) scaleX(-1); }
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .runner-r { animation: runRight 7s linear infinite; }
+    .runner-l { animation: runLeft 8.5s linear infinite; }
+    .step { animation: bob 0.4s ease-in-out infinite; }
+  </style>
+
+  <rect width="960" height="72" rx="12" fill="#191919" />
+  <path d="M24 52 Q 120 42 216 52 T 408 52 T 600 52 T 792 52 T 936 52" stroke="#e35342" stroke-opacity="0.45" stroke-width="2" fill="none" />
+
+  <g class="runner-r">
+    <g class="step" transform="translate(0, 12)">
+      <circle cx="18" cy="8" r="4.5" stroke="#f5e1cd" stroke-width="1.8" />
+      <path d="M17 13l-2 12M16 16l7 2M16 16l-5 3M15 25l6 6-2 7M15 25l-5 7-4 2" stroke="#f5e1cd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+
+  <g class="runner-l">
+    <g class="step" transform="translate(0, 12)">
+      <circle cx="18" cy="8" r="4.5" stroke="#e35342" stroke-width="1.8" />
+      <path d="M17 13l-2 12M16 16l7 2M16 16l-5 3M15 25l6 6-2 7M15 25l-5 7-4 2" stroke="#e35342" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+</svg>

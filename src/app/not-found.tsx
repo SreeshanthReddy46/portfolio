@@ -1,9 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowLeft, Play, RotateCcw } from "lucide-react";
+
+const GRID_SIZE = 20;
+const CELL_COUNT = 20;
+
+function getRandomFood(snake: { x: number; y: number }[]): { x: number; y: number } {
+  let candidate = {
+    x: Math.floor(Math.random() * CELL_COUNT),
+    y: Math.floor(Math.random() * CELL_COUNT),
+  };
+  while (snake.some((s) => s.x === candidate.x && s.y === candidate.y)) {
+    candidate = {
+      x: Math.floor(Math.random() * CELL_COUNT),
+      y: Math.floor(Math.random() * CELL_COUNT),
+    };
+  }
+  return candidate;
+}
 
 export default function NotFound() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -12,7 +29,6 @@ export default function NotFound() {
   const [gameOver, setGameOver] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  // Snake game states
   const snakeRef = useRef<{ x: number; y: number }[]>([
     { x: 10, y: 10 },
     { x: 10, y: 11 },
@@ -22,30 +38,17 @@ export default function NotFound() {
   const directionRef = useRef<"UP" | "DOWN" | "LEFT" | "RIGHT">("UP");
   const nextDirectionRef = useRef<"UP" | "DOWN" | "LEFT" | "RIGHT">("UP");
 
-  const GRID_SIZE = 20;
-  const CELL_COUNT = 20;
-
-  // Load high score
   useEffect(() => {
-    const saved = localStorage.getItem("snake_high_score");
-    if (saved) setHighScore(parseInt(saved, 10));
+    const timer = window.setTimeout(() => {
+      const saved = localStorage.getItem("snake_high_score");
+      if (saved) setHighScore(parseInt(saved, 10));
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
-  const spawnFood = () => {
-    const newFood = {
-      x: Math.floor(Math.random() * CELL_COUNT),
-      y: Math.floor(Math.random() * CELL_COUNT),
-    };
-    // Ensure food doesn't spawn on snake body
-    const onSnake = snakeRef.current.some(
-      (segment) => segment.x === newFood.x && segment.y === newFood.y
-    );
-    if (onSnake) {
-      spawnFood();
-    } else {
-      foodRef.current = newFood;
-    }
-  };
+  const spawnFood = useCallback(() => {
+    foodRef.current = getRandomFood(snakeRef.current);
+  }, []);
 
   const startGame = () => {
     snakeRef.current = [
@@ -61,7 +64,7 @@ export default function NotFound() {
     spawnFood();
   };
 
-  // Keyboard controls
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isPlaying || gameOver) return;
@@ -82,7 +85,7 @@ export default function NotFound() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isPlaying, gameOver]);
 
-  // Main game loop
+
   useEffect(() => {
     if (!isPlaying || gameOver) return;
 
@@ -110,14 +113,14 @@ export default function NotFound() {
           break;
       }
 
-      // Check wall collision
+
       if (head.x < 0 || head.x >= CELL_COUNT || head.y < 0 || head.y >= CELL_COUNT) {
         setGameOver(true);
         setIsPlaying(false);
         return;
       }
 
-      // Check self collision
+
       const selfCollision = snakeRef.current.some(
         (segment) => segment.x === head.x && segment.y === head.y
       );
@@ -127,10 +130,10 @@ export default function NotFound() {
         return;
       }
 
-      // Move snake
+
       const newSnake = [head, ...snakeRef.current];
 
-      // Check food eating
+
       if (head.x === foodRef.current.x && head.y === foodRef.current.y) {
         setScore((prev) => {
           const nextScore = prev + 10;
@@ -147,10 +150,10 @@ export default function NotFound() {
 
       snakeRef.current = newSnake;
 
-      // Draw Grid, Snake & Food
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Draw board border grid lines
+
       ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
       ctx.lineWidth = 0.5;
       for (let i = 0; i <= CELL_COUNT; i++) {
@@ -165,7 +168,7 @@ export default function NotFound() {
         ctx.stroke();
       }
 
-      // Draw food with brand pulse
+
       ctx.fillStyle = "#ff007f";
       ctx.shadowBlur = 10;
       ctx.shadowColor = "#ff007f";
@@ -178,9 +181,9 @@ export default function NotFound() {
         Math.PI * 2
       );
       ctx.fill();
-      ctx.shadowBlur = 0; // reset shadow
+      ctx.shadowBlur = 0;
 
-      // Draw snake segments with gradients
+
       snakeRef.current.forEach((segment, index) => {
         ctx.fillStyle = index === 0 ? "#00f0ff" : "rgba(0, 240, 255, 0.6)";
         if (index === 0) {
@@ -198,9 +201,9 @@ export default function NotFound() {
     }, 100);
 
     return () => clearInterval(gameInterval);
-  }, [isPlaying, gameOver, highScore]);
+  }, [isPlaying, gameOver, highScore, spawnFood]);
 
-  // Initial draw
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -208,7 +211,7 @@ export default function NotFound() {
     if (!ctx) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // Draw basic empty grid
+
     ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
     ctx.lineWidth = 0.5;
     for (let i = 0; i <= CELL_COUNT; i++) {
@@ -234,14 +237,14 @@ export default function NotFound() {
 
   return (
     <main className="w-full min-h-screen bg-[#050505] text-white flex flex-col justify-center items-center p-6 relative overflow-hidden select-none">
-      {/* Background neon grid light */}
+
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
         <div className="w-[800px] h-[800px] bg-gradient-to-tr from-[#00f0ff]/5 to-[#ff007f]/5 rounded-full blur-[160px]" />
       </div>
 
       <div className="max-w-4xl w-full flex flex-col lg:flex-row items-center gap-12 relative z-10">
-        
-        {/* Left Side: Game Box */}
+
+
         <div className="flex flex-col items-center gap-4 bg-white/[0.02] border border-white/10 p-6 rounded-3xl backdrop-blur-md shadow-2xl">
           <div className="flex justify-between w-full text-xs font-semibold uppercase tracking-[0.25em] text-white/50 px-2">
             <span>Score: <span className="text-[#00f0ff] font-mono font-bold text-sm tabular-nums">{score}</span></span>
@@ -256,7 +259,7 @@ export default function NotFound() {
               className="max-w-[280px] sm:max-w-[360px] md:max-w-[400px] aspect-square block"
             />
 
-            {/* Game overlays */}
+
             {!isPlaying && (
               <div className="absolute inset-0 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center gap-6 p-6 text-center">
                 {gameOver ? (
@@ -288,7 +291,7 @@ export default function NotFound() {
             )}
           </div>
 
-          {/* On-screen Direction controls for Mobile / Touch */}
+
           <div className="grid grid-cols-3 gap-2 w-36 mt-2">
             <div />
             <button
@@ -321,7 +324,7 @@ export default function NotFound() {
           </div>
         </div>
 
-        {/* Right Side: Message & Navigation */}
+
         <div className="flex-1 flex flex-col justify-center items-center lg:items-start text-center lg:text-left gap-6 px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -330,7 +333,7 @@ export default function NotFound() {
             className="flex flex-col gap-4"
           >
             <span className="text-[10px] md:text-xs font-semibold uppercase tracking-[0.3em] text-[#ff007f]">
-              System Event // Code 404
+              System Event
             </span>
             <h1 className="text-5xl md:text-7xl font-extrabold tracking-tighter uppercase leading-none">
               LOST IN THE <br />

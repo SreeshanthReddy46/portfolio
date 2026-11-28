@@ -1,111 +1,115 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
-}
-
 :root {
-  --background: #f0f0f0;
-  --foreground: #050505;
-  --primary: #000000;
-  --secondary: #666666;
-}
-
-.dark {
-  --background: #050505;
-  --foreground: #ffffff;
-  --primary: #ffffff;
-  --secondary: #aaaaaa;
-}
-
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  overflow-x: hidden;
-  max-width: 100vw;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-tap-highlight-color: transparent;
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+  --ink: #171717;
+  --canvas: #1a1a1a;
+  --coral: #e35342;
+  --cream: #f5e1cd;
+  --paper: #fae9d7;
+  --paper-warm: #f9ebe0;
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--background); }
-::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 4px; }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--canvas);
+  color: var(--cream);
+}
 
-/* Lenis */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-.lenis.lenis-stopped { overflow: hidden; }
-.lenis.lenis-smooth iframe { pointer-events: none; }
+body {
+  background-color: var(--canvas);
+  color: var(--cream);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 
-/* ─────────────────────────────────────────────────────────────
-   TOUCH DEVICES – show hover-only elements by default
-   ───────────────────────────────────────────────────────────── */
-@media (hover: none) {
-  /* Custom cursor is already hidden on mobile via Tailwind hidden md:flex */
+.chalk-canvas {
+  background-color: #191919;
+  background-image:
+    radial-gradient(rgba(245, 225, 205, 0.03) 1px, transparent 0),
+    radial-gradient(rgba(227, 83, 66, 0.02) 1px, transparent 0);
+  background-size: 28px 28px, 42px 42px;
+  background-position: 0 0, 14px 14px;
+}
 
-  /* Prevent text selection during swipe on headings */
-  h1, h2, h3 {
-    user-select: none;
-    -webkit-user-select: none;
+.grid-paper {
+  background-color: #f9ebe0;
+  background-image:
+    linear-gradient(to right, rgba(227, 83, 66, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(227, 83, 66, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.lined-paper {
+  background-color: #fae9d7;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 23px,
+    rgba(23, 23, 23, 0.12) 24px
+  );
+  background-size: 100% 24px;
+}
+
+.graph-paper {
+  background-color: #f5e1cd;
+  background-image:
+    linear-gradient(to right, rgba(23, 23, 23, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 23, 23, 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.cutting-mat {
+  background-color: #161817;
+  background-image:
+    linear-gradient(to right, rgba(245, 225, 205, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 225, 205, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+@keyframes ocean-scroll {
+  0% {
+    transform: translate3d(0%, 0, 0);
   }
-
-  /* Give standalone buttons a good tap target size */
-  button:not([class*="text-"]):not([class*="font-"]) {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}
-
-/* Premium Visual Utilities */
-.glass-card {
-  background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(16px) saturate(120%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.light .glass-card {
-  background: rgba(0, 0, 0, 0.02);
-  backdrop-filter: blur(16px) saturate(120%);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.text-gradient-primary {
-  background: linear-gradient(135deg, #00f0ff 0%, #8a2be2 50%, #ff007f 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Focus styles for accessibility */
-*:focus-visible {
-  outline: 2px solid #00f0ff;
-  outline-offset: 4px;
-}
-
-/* Card Skeleton Glass Shimmer */
-@keyframes shimmer {
   100% {
-    transform: translateX(100%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-.animate-shimmer {
-  animation: shimmer 2s infinite;
+@keyframes ocean-wave {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(-1.2deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(1.2deg);
+  }
 }
 
+.animate-ocean-scroll {
+  animation: ocean-scroll 30s linear infinite;
+}
 
+.animate-ocean-wave {
+  animation: ocean-wave 3.4s ease-in-out infinite;
+}
 
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
 
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
 
+*:focus-visible {
+  outline: 2px solid #e35342;
+  outline-offset: 3px;
+}

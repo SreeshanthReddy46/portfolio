@@ -1,184 +1,379 @@
 "use client";
 
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { useRef, useState, useEffect } from "react";
-import TextScramble from "./TextScramble";
-import MagneticButton from "./MagneticButton";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
+import { SOCIAL_ITEMS, SocialHolderCard } from "./SocialHolders";
 
-function LocalTime() {
-  const [time, setTime] = useState("");
+const FUNNY_QUOTES = [
+  "“It works on my machine.” — right before demo day",
+  "“6 hours of debugging can save you 5 minutes of reading the docs.”",
+  "“99 little bugs in the code, take one down, patch it around… 127 little bugs in the code.”",
+];
 
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setTime(
-        now.toLocaleTimeString("en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: true,
-        })
-      );
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
+function SketchRunner({
+  color = "#f5e1cd",
+  flip = false,
+  duration = 7.5,
+  delay = 0,
+}: {
+  color?: string;
+  flip?: boolean;
+  duration?: number;
+  delay?: number;
+}) {
   return (
-    <div className="flex flex-col items-end sm:items-start gap-1">
-      <span className="text-[10px] text-background/40 uppercase tracking-[0.2em]">Local Time</span>
-      <span className="font-mono text-sm md:text-base tabular-nums">{time} IST</span>
-    </div>
+    <motion.div
+      initial={{ x: flip ? "105vw" : "-10vw" }}
+      animate={{ x: flip ? "-10vw" : "105vw" }}
+      transition={{
+        duration,
+        delay,
+        repeat: Infinity,
+        ease: "linear",
+      }}
+      className="pointer-events-none absolute bottom-10 left-0 z-20"
+    >
+      <div
+        style={{ transform: flip ? "scaleX(-1)" : undefined }}
+        className="inline-block"
+      >
+        <motion.svg
+          width="34"
+          height="40"
+          viewBox="0 0 36 42"
+          fill="none"
+          animate={{ y: [0, -5, 0, -3, 0] }}
+          transition={{ duration: 0.48, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <circle cx="19" cy="8" r="4" stroke={color} strokeWidth="1.7" />
+          <path
+            d="M18 12l-2 12"
+            stroke={color}
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <motion.path
+            d="M17 15l6 3 3-2"
+            stroke={color}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            animate={{ rotate: [-18, 18, -18] }}
+            transition={{ duration: 0.45, repeat: Infinity, ease: "easeInOut" }}
+            style={{ originX: "17px", originY: "15px" }}
+          />
+          <motion.path
+            d="M17 15l-5 3-2 4"
+            stroke={color}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            animate={{ rotate: [18, -18, 18] }}
+            transition={{ duration: 0.45, repeat: Infinity, ease: "easeInOut" }}
+            style={{ originX: "17px", originY: "15px" }}
+          />
+          <motion.path
+            d="M16 24l6 6-2 8"
+            stroke={color}
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            animate={{ rotate: [-24, 24, -24] }}
+            transition={{ duration: 0.45, repeat: Infinity, ease: "easeInOut" }}
+            style={{ originX: "16px", originY: "24px" }}
+          />
+          <motion.path
+            d="M16 24l-5 7-5 3"
+            stroke="#e35342"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            animate={{ rotate: [24, -24, 24] }}
+            transition={{ duration: 0.45, repeat: Infinity, ease: "easeInOut" }}
+            style={{ originX: "16px", originY: "24px" }}
+          />
+        </motion.svg>
+      </div>
+    </motion.div>
   );
 }
 
+const SCREEN_WORDS = ["An", "aspiring", "AI", "Engineer"];
+
 export default function Footer() {
-  const footerRef = useRef<HTMLElement>(null);
-  
-  // Mouse tracking for spotlight and 3D tilt
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const isScreenInView = useInView(screenRef, { amount: 0.35 });
+  const [isMonitorOn, setIsMonitorOn] = useState(false);
+  const [buttonPressed, setButtonPressed] = useState(false);
 
-  const springX = useSpring(mouseX, { damping: 30, stiffness: 150 });
-  const springY = useSpring(mouseY, { damping: 30, stiffness: 150 });
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const rect = footerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    mouseX.set(x);
-    mouseY.set(y);
-  };
-
-  // 3D Tilt transforms for the main CTA
-  const rotateX = useTransform(springY, [0, 1000], [15, -15]);
-  const rotateY = useTransform(springX, [0, 2000], [-15, 15]);
-
-  // Subtle background glow that follows the mouse
-  const spotlightBg = useTransform(
-    [springX, springY],
-    ([x, y]) => `radial-gradient(circle 600px at ${x}px ${y}px, rgba(255,255,255,0.06), transparent 80%)`
-  );
-
-  const containerVariants = {
-    hidden: { opacity: 0, y: 50 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 1,
-        ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
-        staggerChildren: 0.1,
-        delayChildren: 0.2
-      }
+  useEffect(() => {
+    if (!isScreenInView) {
+      const resetTimer = window.setTimeout(() => {
+        setIsMonitorOn(false);
+        setButtonPressed(false);
+      }, 0);
+      return () => window.clearTimeout(resetTimer);
     }
-  };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] } }
-  };
+    const pressTimer = window.setTimeout(() => {
+      setButtonPressed(true);
+    }, 950);
 
+    const onTimer = window.setTimeout(() => {
+      setButtonPressed(false);
+      setIsMonitorOn(true);
+    }, 1150);
+
+    return () => {
+      window.clearTimeout(pressTimer);
+      window.clearTimeout(onTimer);
+    };
+  }, [isScreenInView]);
 
   return (
-    <footer
-      ref={footerRef}
-      id="footer"
-      onMouseMove={handleMouseMove}
-      className="relative w-full min-h-[80vh] pt-24 md:pt-40 pb-12 flex flex-col items-center justify-between bg-foreground text-background overflow-hidden z-10 border-t border-background/5"
-    >
-      {/* Animated Noise Overlay */}
-      <div 
-        className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-        }}
-      />
+    <footer className="relative mt-24 w-full border-t border-[#f5e1cd]/10 pt-16 pb-12 overflow-hidden">
+      <div className="mx-auto flex max-w-6xl flex-col items-center px-6 text-center">
 
+        <div className="mb-12 flex w-full flex-col lg:flex-row items-center justify-center gap-10 lg:gap-8">
 
-      {/* Mouse Spotlight (Re-integrated but more subtle) */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{ background: spotlightBg }}
-      />
-
-      {/* Background large text decorative - Now reactive to hover */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center pointer-events-none select-none overflow-hidden">
-        <motion.span 
-          initial={{ opacity: 0.02, scale: 0.95 }}
-          whileInView={{ opacity: 0.03, scale: 1 }}
-          whileHover={{ opacity: 0.05, scale: 1.05 }}
-          transition={{ duration: 1.5 }}
-          className="text-[40vw] font-bold leading-none tracking-tighter transition-all duration-1000 inline-block pointer-events-auto cursor-default"
-        >
-          SREESHANTH
-        </motion.span>
-      </div>
-
-      {/* Content wrapper with staggered entrance */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        className="flex-1 flex flex-col items-center justify-center relative z-10 w-full px-5"
-      >
-        <motion.div variants={itemVariants} style={{ rotateX, rotateY, perspective: 1000 }} className="relative group">
-          <TextScramble
-            text="LET'S TALK"
-            className="text-[15vw] md:text-[13vw] font-extrabold tracking-tighter leading-none uppercase text-center cursor-pointer transition-all duration-700 hover:text-primary"
-          />
-          {/* Underline effect */}
-          <motion.div className="absolute -bottom-2 left-0 w-0 h-1 bg-foreground group-hover:w-full transition-all duration-700" />
-        </motion.div>
-        
-        <motion.div variants={itemVariants} className="mt-8 md:mt-12">
-          <motion.a
-            href="mailto:sreeshanthreddy2529@gmail.com"
-            whileHover={{ scale: 1.05, y: -5 }}
-            className="px-8 py-4 md:px-12 md:py-6 rounded-2xl border border-background/10 bg-background/5 backdrop-blur-md text-lg md:text-2xl lg:text-3xl font-light tracking-tight hover:bg-background/10 hover:border-background/30 transition-all duration-500 break-all text-center flex items-center justify-center gap-4 group"
-          >
-            <span>sreeshanthreddy2529@gmail.com</span>
-            <div className="w-8 h-8 rounded-full bg-background text-foreground flex items-center justify-center group-hover:scale-110 group-hover:rotate-45 transition-transform duration-500">
-              →
-            </div>
-          </motion.a>
-        </motion.div>
-      </motion.div>
-
-      {/* Bottom Bar with individual item animations */}
-      <motion.div 
-        variants={itemVariants}
-        className="w-full flex flex-col sm:flex-row justify-between items-end sm:items-center px-5 md:px-12 mt-24 text-[10px] md:text-xs uppercase tracking-[0.25em] font-semibold border-t border-background/10 pt-10 z-10 gap-8 sm:gap-0"
-      >
-        <div className="flex flex-col gap-2">
-          <p className="opacity-40">© {new Date().getFullYear()} All Rights Reserved</p>
-          <p className="font-bold">Sreeshanth Reddy</p>
-        </div>
-
-        <div className="flex items-center gap-12 md:gap-20">
-          {/* Socials */}
-          <div className="flex gap-6 md:gap-10">
-            {["GitHub", "LinkedIn", "Twitter"].map((social) => (
-              <MagneticButton key={social}>
-                <a
-                  href={`https://${social.toLowerCase()}.com`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="relative group block"
-                >
-                  <span className="opacity-60 group-hover:opacity-100 transition-opacity duration-300">{social}</span>
-                  <span className="absolute left-0 right-0 -bottom-1 h-px bg-background scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
-                </a>
-              </MagneticButton>
-            ))}
+          <div className="flex flex-wrap items-center justify-center gap-8 lg:flex-col lg:items-end">
+            <SocialHolderCard
+              item={SOCIAL_ITEMS[0]}
+              idx={0}
+              tone="dark"
+              className="-rotate-6 lg:-translate-y-4 lg:-translate-x-4"
+            />
+            <SocialHolderCard
+              item={SOCIAL_ITEMS[2]}
+              idx={2}
+              tone="dark"
+              className="rotate-3 lg:translate-y-3 lg:translate-x-2"
+            />
           </div>
 
-          <LocalTime />
+
+          <div ref={screenRef} className="relative w-full max-w-md shrink-0">
+            <div className="rounded-2xl border-4 border-[#f5e1cd] bg-[#222] p-4 sm:p-5 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+              <div
+                className={`relative flex h-44 sm:h-48 w-full flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-[#171717] px-6 transition-colors duration-300 ${
+                  isMonitorOn ? "bg-[#121214]" : "bg-[#09090a]"
+                }`}
+              >
+
+                {isMonitorOn && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 opacity-15"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(to bottom, rgba(245,225,205,0.15) 1px, transparent 1px)",
+                      backgroundSize: "100% 6px",
+                    }}
+                  />
+                )}
+
+
+                {isMonitorOn && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.25 }}
+                    className="absolute top-3 left-4 right-4 z-10 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] text-[#e35342]/80"
+                  >
+                    <span>SKETCH-OS</span>
+                    <span>ON</span>
+                  </motion.div>
+                )}
+
+
+                {isMonitorOn ? (
+                  <motion.div
+                    initial={{ scaleY: 0.04, opacity: 0.4 }}
+                    animate={{ scaleY: 1, opacity: 1 }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative z-10 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1"
+                  >
+                    {SCREEN_WORDS.map((word, idx) => (
+                      <motion.span
+                        key={word}
+                        initial={{ opacity: 0, y: 16, filter: "blur(5px)" }}
+                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        transition={{
+                          duration: 0.42,
+                          delay: 0.1 + idx * 0.12,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className={`font-[family-name:var(--font-serif-tall)] text-3xl sm:text-4xl tracking-tight ${
+                          word === "AI" || word === "Engineer"
+                            ? "italic text-[#e35342]"
+                            : "text-[#f5e1cd]"
+                        }`}
+                      >
+                        {word}
+                      </motion.span>
+                    ))}
+                  </motion.div>
+                ) : (
+                  <span className="font-[family-name:var(--font-mono)] text-[11px] tracking-widest text-[#f5e1cd]/20">
+                    OFF
+                  </span>
+                )}
+              </div>
+
+
+              <div className="relative mt-4 flex items-center justify-between px-2">
+                <div className="flex gap-1.5">
+                  {[0, 1, 2, 3, 4, 5].map((n) => (
+                    <span key={n} className="h-3 w-0.5 bg-[#f5e1cd]/35" />
+                  ))}
+                </div>
+                <div className="h-1.5 w-16 rounded-full bg-[#171717] border border-[#f5e1cd]/20" />
+
+
+                <div className="relative flex items-center">
+                  <AnimatePresence>
+                    {buttonPressed && (
+                      <motion.span
+                        initial={{ opacity: 0, scale: 0.6, y: 0 }}
+                        animate={{ opacity: 1, scale: 1, y: -18 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="pointer-events-none absolute -top-2 -left-4 whitespace-nowrap font-[family-name:var(--font-hand)] text-xs text-[#e35342]"
+                      >
+                        *click!*
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                  <button
+                    type="button"
+                    aria-label="Toggle monitor power"
+                    onClick={() => setIsMonitorOn((v) => !v)}
+                    className={`h-3.5 w-3.5 cursor-pointer rounded-full border border-[#171717] transition-all duration-200 ${
+                      buttonPressed ? "scale-75" : "scale-100"
+                    } ${
+                      isMonitorOn
+                        ? "bg-[#e35342] shadow-[0_0_10px_#e35342]"
+                        : "bg-[#444] hover:bg-[#666]"
+                    }`}
+                  />
+                </div>
+              </div>
+            </div>
+
+
+            <AnimatePresence>
+              {isScreenInView && (
+                <motion.div
+                  initial={{ x: -20, opacity: 0 }}
+                  animate={
+                    isMonitorOn
+                      ? { x: 356, opacity: 0.9 }
+                      : { x: 332, opacity: 1 }
+                  }
+                  exit={{ opacity: 0 }}
+                  transition={{
+                    duration: isMonitorOn ? 0.3 : 0.95,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-1 left-0 z-30 hidden sm:block"
+                >
+                  <motion.svg
+                    width="34"
+                    height="40"
+                    viewBox="0 0 36 42"
+                    fill="none"
+                    animate={
+                      isMonitorOn
+                        ? { y: 0 }
+                        : { y: [0, -4, 0, -3, 0] }
+                    }
+                    transition={{
+                      duration: 0.35,
+                      repeat: isMonitorOn ? 0 : Infinity,
+                    }}
+                  >
+                    <circle cx="19" cy="8" r="4" stroke="#f5e1cd" strokeWidth="1.8" />
+                    <path d="M18 12l-2 12" stroke="#f5e1cd" strokeWidth="2" strokeLinecap="round" />
+
+                    <path
+                      d={buttonPressed ? "M17 15l12-4" : "M17 15l8-2"}
+                      stroke="#e35342"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    <path d="M16 24l6 6-1 8M16 24l-5 7-3 6" stroke="#f5e1cd" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </motion.svg>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="mx-auto h-3 w-28 bg-[#f5e1cd]/80" />
+            <div className="mx-auto h-3.5 w-52 rounded-b-lg border-2 border-[#f5e1cd] bg-[#222]" />
+          </div>
+
+
+          <div className="flex items-center justify-center">
+            <SocialHolderCard
+              item={SOCIAL_ITEMS[1]}
+              idx={1}
+              tone="dark"
+              className="rotate-6 lg:-translate-y-6 lg:translate-x-3"
+            />
+          </div>
         </div>
-      </motion.div>
+      </div>
+
+
+      <div className="relative w-full overflow-hidden border-y border-[#f5e1cd]/10 pt-14 pb-7">
+
+        <SketchRunner color="#f5e1cd" duration={7.5} delay={0} />
+        <SketchRunner color="#e35342" duration={9.2} delay={3.1} />
+        <SketchRunner color="#f5e1cd" flip duration={8.4} delay={1.2} />
+        <SketchRunner color="#e35342" flip duration={10.5} delay={4.8} />
+
+        <div className="relative z-10 flex w-max animate-ocean-scroll items-center will-change-transform">
+          {[...FUNNY_QUOTES, ...FUNNY_QUOTES].map((quote, qIdx) => {
+            const words = quote.split(" ");
+            return (
+              <div
+                key={qIdx}
+                className="mx-10 flex items-center gap-2 whitespace-nowrap font-[family-name:var(--font-hand)] text-[22px] text-[#f5e1cd]/85"
+              >
+                {words.map((word, wIdx) => (
+                  <span
+                    key={wIdx}
+                    style={{
+                      animationDelay: `${(qIdx * 5 + wIdx) * -0.22}s`,
+                    }}
+                    className="inline-block animate-ocean-wave will-change-transform"
+                  >
+                    {word}
+                  </span>
+                ))}
+                <span
+                  style={{
+                    animationDelay: `${(qIdx * 5 + words.length) * -0.22}s`,
+                  }}
+                  className="ml-4 inline-block animate-ocean-wave text-[#e35342] will-change-transform"
+                >
+                  〰
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mx-auto mt-10 flex max-w-4xl flex-col sm:flex-row items-center justify-between gap-4 px-6">
+        <span className="font-[family-name:var(--font-hand)] text-2xl text-[#e35342]">
+          STUDIO :)
+        </span>
+        <span className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-[#f5e1cd]/50">
+          Crafted by Sreeshanth.
+        </span>
+      </div>
     </footer>
   );
 }

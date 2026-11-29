@@ -92,9 +92,28 @@ export default function FrameShell({ children }: { children: React.ReactNode }) 
             </Link>
           </div>
 
+          <div
+            className="relative translate-y-1.5 rotate-1"
+            onMouseEnter={() => setHoveredNav("resume")}
+            onMouseLeave={() => setHoveredNav(null)}
+          >
+            <AnimatePresence>
+              {hoveredNav === "resume" && <SketchHoverTrio variant="resume" />}
+            </AnimatePresence>
+            <Link
+              href="/resume"
+              className={`relative block px-2 py-1 transition-colors duration-200 hover:text-[#e35342] ${
+                pathname === "/resume"
+                  ? "underline decoration-[#e35342] decoration-wavy underline-offset-4"
+                  : ""
+              }`}
+            >
+              Resume
+            </Link>
+          </div>
 
           <div
-            className="relative translate-y-1.5 rotate-3"
+            className="relative -translate-y-1 -rotate-2"
             onMouseEnter={() => setHoveredNav("connect")}
             onMouseLeave={() => setHoveredNav(null)}
           >

@@ -11,11 +11,12 @@ import {
   useTransform,
 } from "framer-motion";
 
-type PageLabel = "Home" | "About" | "Works" | "Connect" | "Footer";
+type PageLabel = "Home" | "About" | "Works" | "Resume" | "Connect" | "Footer";
 
 function getRouteLabel(pathname: string): PageLabel {
   if (pathname === "/about") return "About";
   if (pathname === "/work") return "Works";
+  if (pathname === "/resume") return "Resume";
   if (pathname === "/connect") return "Connect";
   return "Home";
 }
@@ -89,6 +90,14 @@ function CharacterOutfit({ label }: { label: PageLabel }) {
           strokeWidth="1.6"
           strokeLinejoin="round"
         />
+      ) : label === "Resume" ? (
+        <path
+          d="M24 26c0-10 6-14 14-14s14 4 14 14c-4-4-9-6-14-4-5-2-10 0-14 4Z"
+          fill="#e35342"
+          stroke="#f5e1cd"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
       ) : (
         <path
           d="M23 26c0-9 5-14 15-14s15 5 15 14c-4-4-9-5-15-2.5-6-2.5-11-1.5-15 2.5Z"
@@ -99,7 +108,7 @@ function CharacterOutfit({ label }: { label: PageLabel }) {
         />
       )}
 
-      {label === "About" ? (
+      {label === "About" || label === "Resume" ? (
         <>
           <circle cx="32.5" cy="31" r="4" stroke="#e35342" strokeWidth="1.6" />
           <circle cx="43.5" cy="31" r="4" stroke="#e35342" strokeWidth="1.6" />
@@ -167,6 +176,12 @@ function CharacterOutfit({ label }: { label: PageLabel }) {
           <path d="M16 78c2-18 8-26 22-26s20 8 22 26" fill="#191919" stroke="#f5e1cd" strokeWidth="2.2" strokeLinecap="round" />
           <rect x="26" y="49" width="24" height="7" rx="3.5" fill="#e35342" />
           <path d="M41 56v13" stroke="#e35342" strokeWidth="4.5" strokeLinecap="round" />
+        </>
+      ) : label === "Resume" ? (
+        <>
+          <path d="M16 78c2-18 8-26 22-26s20 8 22 26" fill="#191919" stroke="#f5e1cd" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M31 52l7 11 7-11" stroke="#e35342" strokeWidth="1.8" strokeLinejoin="round" />
+          <rect x="33" y="64" width="10" height="10" rx="1.5" fill="#f5e1cd" stroke="#171717" strokeWidth="1.3" />
         </>
       ) : (
         <>

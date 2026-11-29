@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 
-export type TrioVariant = "home" | "about" | "work" | "connect" | "chat";
+export type TrioVariant = "home" | "about" | "work" | "resume" | "connect" | "chat";
 
 function RealisticMiniPerson({
   strokeColor,
@@ -16,7 +16,7 @@ function RealisticMiniPerson({
   strokeColor: string;
   accentColor: string;
   hairType: "parted" | "curls" | "textured";
-  prop?: "laptop" | "bubble" | "spark";
+  prop?: "laptop" | "bubble" | "spark" | "doc";
   delay?: number;
   tilt?: number;
   height?: number;
@@ -104,6 +104,13 @@ function RealisticMiniPerson({
       {prop === "laptop" && (
         <rect x="14.5" y="39" width="13" height="7" rx="1.2" stroke={accentColor} strokeWidth="1.4" />
       )}
+      {prop === "doc" && (
+        <g>
+          <rect x="16" y="37" width="10" height="11" rx="1" stroke={accentColor} strokeWidth="1.3" />
+          <line x1="18" y1="40.5" x2="24" y2="40.5" stroke={accentColor} strokeWidth="1.1" />
+          <line x1="18" y1="43.5" x2="23" y2="43.5" stroke={accentColor} strokeWidth="1.1" />
+        </g>
+      )}
       {prop === "bubble" && (
         <path d="M30 8h9v5.5h-5.5L30 16V8Z" stroke={accentColor} strokeWidth="1.3" strokeLinejoin="round" />
       )}
@@ -147,6 +154,8 @@ export default function SketchHoverTrio({
   const centerProp =
     variant === "work"
       ? "laptop"
+      : variant === "resume"
+      ? "doc"
       : variant === "chat" || variant === "connect"
       ? "bubble"
       : variant === "about"
